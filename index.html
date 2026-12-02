@@ -92,7 +92,7 @@
       min-height: 165px;
     }
 
-    /* Diseño Bento exacto de la imagen en pantallas medianas/grandes */
+    /* Diseño Bento exacto en pantallas medianas/grandes */
     @media (min-width: 720px) {
       .bento {
         grid-template-columns: repeat(9, 1fr);
@@ -150,7 +150,7 @@
 
     .tile.locked { cursor: not-allowed; }
 
-    /* Indicador discreto de candado / regalo */
+    /* Indicador discreto de candado / regalo / abierto */
     .status-badge {
       position: absolute;
       bottom: 6px;
@@ -159,11 +159,11 @@
       line-height: 1;
       padding: 3px 5px;
       border-radius: 6px;
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.35);
       z-index: 4;
     }
     .c-cream .status-badge {
-      background: rgba(30, 45, 47, 0.14);
+      background: rgba(30, 45, 47, 0.16);
     }
 
     /* Números editoriales */
@@ -190,6 +190,20 @@
       max-height: 100%;
       max-width: 100%;
       pointer-events: none;
+    }
+
+    /* Vista previa una vez abierto el día */
+    .preview-thumb {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    .tile.opened .num {
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      color: #ffffff;
     }
 
     /* Modal */
@@ -279,22 +293,26 @@
 
   <script>
     // =========================================================================
-    // ZONA DE EDICIÓN DIARIA:
+    // ZONA DE EDICIÓN DIARIA (Días 1 al 25):
     // Agregá cada día nuevo acá abajo siguiendo el mismo formato.
     // =========================================================================
     const surprises = {
       1: {
         type: 'image',
         src: 'media/dia1.jpg',
-        text: 'Día 1: Para empezar nuestra primer foto juntos, salis muy linda ¡Te amo!'
+        text: 'Día 1: El comienzo de esta cuenta regresiva juntos. ¡Te amo!'
       },
       2: {
-        type: 'video',
+        type: 'image',
         src: 'media/dia2.jpg',
         text: 'Día 2: Uno de mis momentos favoritos con vos.'
+      },
+      // ... Acá vas agregando del 3 al 24 a medida que pasen los días ...
+      25: {
+        type: 'image',
+        src: 'media/dia25.jpg',
+        text: 'Día 25: ¡Feliz Navidad, mi amor! Gracias por cada momento juntos ❤️'
       }
-      // Ejemplo para mañana:
-      // ,3: { type: 'image', src: 'media/dia3.jpg', text: 'Día 3: Tu dedicatoria acá...' }
     };
 
     const tiles = {
@@ -324,7 +342,7 @@
       22: { cls: 'd22 c-teal wide-mobile', html: `<span class="num num-lg pos-bl">22</span><svg class="illu" viewBox="0 0 160 150"><circle cx="96" cy="116" r="32" fill="#f4ebd9"/><circle cx="96" cy="72" r="22" fill="#f4ebd9"/><rect x="76" y="46" width="40" height="6" fill="#1e2d2f"/><rect x="82" y="34" width="28" height="12" fill="#1e2d2f"/><rect x="78" y="88" width="36" height="8" rx="4" fill="#1e2d2f"/><path d="M104,92 L112,114" stroke="#1e2d2f" stroke-width="7" stroke-linecap="round"/><polygon points="96,72 82,75 96,77" fill="#c98a3b"/></svg>` },
       23: { cls: 'd23 c-cream', html: `<span class="num pos-tr">23</span><svg class="illu" viewBox="0 0 100 150"><polygon points="46,66 20,124 58,124" fill="#c98a3b"/><polygon points="52,66 42,124 82,124" fill="#b8782b"/><polygon points="49,64 36,54 39,66" fill="#9b1d26"/><polygon points="49,64 62,54 59,66" fill="#9b1d26"/></svg>` },
       24: { cls: 'd24 c-red',   html: `<span class="num pos-tr">24</span><svg class="illu" viewBox="0 0 100 150"><path d="M26,78 Q46,44 68,78 Z" fill="#9b1d26" stroke="#f4ebd9" stroke-width="2"/><circle cx="24" cy="80" r="5" fill="#f4ebd9"/><path d="M28,94 C24,124 68,124 66,94 Z" fill="#f4ebd9"/><circle cx="47" cy="92" r="4" fill="#c98a3b"/></svg>` },
-      25: { cls: 'd25 c-teal wide-mobile', html: `<span class="num num-lg pos-tr">25</span><svg class="illu" viewBox="0 0 240 150"><path d="M35,150 A85,85 0 0,1 205,150 Z" fill="rgba(244,235,217,0.18)"/><circle cx="120" cy="134" r="30" fill="#f4ebd9"/><circle cx="120" cy="94" r="22" fill="#f4ebd9"/><path d="M100,82 Q120,52 140,82 Z" fill="#9b1d26"/><circle cx="120" cy="58" r="5.5" fill="#9b1d26"/><rect x="102" y="112" width="36" height="9" rx="4" fill="#9b1d26"/><polygon points="120,94 134,97 120,99" fill="#c98a3b"/><circle cx="114" cy="90" r="2" fill="#1e2d2f"/><circle cx="126" cy="90" r="2" fill="#1e2d2f"/></svg>` }
+      25: { cls: 'd25 c-teal wide-mobile', html: `<span class="num num-lg pos-tr">25</span><svg class="illu" viewBox="0 0 240 150"><path d="M35,150 A85,85 0 0,1 205,150 Z" fill="rgba(244,235,217,0.18)"/><circle cx="120" cy="134" r="30" fill="#f4ebd9"/><circle cx="120" cy="94" r="22" fill="#f4ebd9"/><path d="M100,82 Q120,52 140,82 Z" fill="#9b1d26"/><circle cx="120" cy="58" r="5.5" fill="#9b1d26"/><rect x="102" y="112" width="36" height="9" rx="4" fill="#9b1d26"/><polygon points="120,94 134,97 120,99" fill="#c98a3b"/><circle cx="114" cy="90" r="2" fill="#1e2d2f"/><circle cx="126" cy="90" r="2" fill="#1e2d2f"/><circle cx="70" cy="108" r="2" fill="#f4ebd9"/><circle cx="172" cy="98" r="2.5" fill="#f4ebd9"/><circle cx="88" cy="76" r="1.8" fill="#f4ebd9"/></svg>` }
     };
 
     const grid = document.getElementById('calendar');
@@ -332,14 +350,30 @@
     const now = new Date();
     const unlockedDay = now.getMonth() === 11 ? now.getDate() : 0;
 
+    // Lee qué días ya abrió anteriormente en ese dispositivo
+    const openedDays = JSON.parse(localStorage.getItem('openedAdventDays') || '[]');
+
     for (let day = 1; day <= 25; day++) {
       const cfg = tiles[day];
       const tile = document.createElement('div');
       const isDateReached = day <= unlockedDay;
-      const hasContent = Boolean(surprises[day]);
+      const item = surprises[day];
+      const hasContent = Boolean(item);
+      const isAlreadyOpened = isDateReached && hasContent && openedDays.includes(day);
 
-      tile.className = `tile ${cfg.cls} ${isDateReached ? 'unlocked' : 'locked'}`;
-      tile.innerHTML = `${cfg.html}<span class="status-badge">${isDateReached ? '🎁' : '🔒'}</span>`;
+      tile.className = `tile ${cfg.cls} ${isDateReached ? 'unlocked' : 'locked'} ${isAlreadyOpened ? 'opened' : ''}`;
+
+      // Si ya lo abrió antes, muestra la foto o primer cuadro del video como vista previa
+      if (isAlreadyOpened) {
+        const numMatch = cfg.html.match(/<span class="num[^"]*">.*?<\/span>/);
+        const numHtml = numMatch ? numMatch[0] : '';
+        const thumbHtml = item.type === 'video'
+          ? `<video class="preview-thumb" src="${item.src}#t=0.5" muted preload="metadata" playsinline></video>`
+          : `<img class="preview-thumb" src="${item.src}" alt="Día ${day}" />`;
+        tile.innerHTML = `${thumbHtml}${numHtml}<span class="status-badge">❤️</span>`;
+      } else {
+        tile.innerHTML = `${cfg.html}<span class="status-badge">${isDateReached ? '🎁' : '🔒'}</span>`;
+      }
 
       tile.addEventListener('click', () => {
         if (!isDateReached) {
@@ -347,7 +381,8 @@
           return;
         }
 
-        document.getElementById('modalTitle').textContent = `Día ${day} de Diciembre`;
+        document.getElementById('modalTitle').textContent =
+          day === 25 ? '25 de Diciembre — ¡Feliz Navidad! ❤️' : `Día ${day} de Diciembre`;
         const mediaBox = document.getElementById('mediaBox');
 
         if (!hasContent) {
@@ -358,7 +393,19 @@
           return;
         }
 
-        const item = surprises[day];
+        // Marca el día como abierto y actualiza la casilla con su vista previa al instante
+        if (!openedDays.includes(day)) {
+          openedDays.push(day);
+          localStorage.setItem('openedAdventDays', JSON.stringify(openedDays));
+          const numMatch = cfg.html.match(/<span class="num[^"]*">.*?<\/span>/);
+          const numHtml = numMatch ? numMatch[0] : '';
+          const thumbHtml = item.type === 'video'
+            ? `<video class="preview-thumb" src="${item.src}#t=0.5" muted preload="metadata" playsinline></video>`
+            : `<img class="preview-thumb" src="${item.src}" alt="Día ${day}" />`;
+          tile.classList.add('opened');
+          tile.innerHTML = `${thumbHtml}${numHtml}<span class="status-badge">❤️</span>`;
+        }
+
         document.getElementById('modalMessage').textContent = item.text;
 
         if (item.type === 'video') {
